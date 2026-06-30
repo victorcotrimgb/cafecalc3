@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CaféCalc</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CaféCalc" />
+  <meta name="theme-color" content="#245533" />
+  <style>
+    :root {
+      --green-950: #102719;
+      --green-900: #17351f;
+      --green-800: #21482b;
+      --green-700: #2f6640;
+      --green-600: #438157;
+      --green-100: #eaf4ea;
+      --green-050: #f6faf5;
+      --brown-800: #49301f;
+      --brown-600: #7a5335;
+      --beige-200: #eadfc9;
+      --beige-100: #f6efe2;
+      --beige-050: #fcf8ef;
+      --red-600: #b64035;
+      --red-050: #fff1ef;
+      --yellow-100: #fff4cf;
+      --yellow-700: #725900;
+      --blue-050: #f0f7ff;
+      --text: #1f281f;
+      --muted: #667269;
+      --line: #dbe2d5;
+      --card: #ffffff;
+      --soft-card: rgba(255, 255, 255, .86);
+      --shadow: 0 14px 38px rgba(24, 54, 31, .10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(47, 102, 64, .15), transparent 28rem),
+        linear-gradient(135deg, var(--beige-050), #eef6ed 55%, var(--beige-100));
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      min-height: 100dvh;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 25% 18%, rgba(234, 223, 201, .32), transparent 18rem),
+        linear-gradient(145deg, #102719, #245533 56%, #f6efe2 56%);
+      transition: opacity .38s ease, visibility .38s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: min(320px, 88vw);
+      text-align: center;
+      color: #fff;
+      transform: translateY(-10px);
+    }
+
+    .splash-card img {
+      width: 132px;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 34px;
+      box-shadow: 0 22px 50px rgba(0,0,0,.28);
+      margin-bottom: 18px;
+      background: rgba(255,255,255,.14);
+    }
+
+    .splash-card h2 {
+      margin: 0;
+      font-size: 2.1rem;
+      letter-spacing: -.04em;
+    }
+
+    .splash-card p {
+      margin: 8px 0 0;
+      color: rgba(255,255,255,.84);
+      line-height: 1.35;
+    }
+
+    .splash-loader {
+      width: 112px;
+      height: 5px;
+      margin: 20px auto 0;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.24);
+    }
+
+    .splash-loader::after {
+      content: "";
+      display: block;
+      width: 44%;
+      height: 100%;
+      border-radius: 999px;
+      background: #f6efe2;
+      animation: splashLoad 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes splashLoad {
+      from { transform: translateX(0); }
+      to { transform: translateX(130%); }
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 18px 0 46px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--green-950), var(--green-700));
+      color: #fff;
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      right: -105px;
+      top: -105px;
+      background: rgba(255,255,255,.10);
+    }
+
+    .topbar-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 22px;
+      background: rgba(255,255,255,.18);
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      flex: 0 0 auto;
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.22);
+      color: rgba(255,255,255,.90);
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 4vw, 2.55rem);
+      letter-spacing: -.04em;
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 780px;
+      color: rgba(255,255,255,.86);
+      line-height: 1.45;
+      font-size: .98rem;
+    }
+
+    .save-status {
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: rgba(255,255,255,.90);
+      white-space: nowrap;
+      font-size: .88rem;
+    }
+
+    .tabs-shell {
+      margin: 16px 0;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(119, 143, 111, .25);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 10px 24px rgba(24, 54, 31, .06);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--green-800);
+      border-radius: 13px;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease, transform .12s ease;
+    }
+
+    .tab-btn:hover { background: var(--green-050); transform: translateY(-1px); }
+    .tab-btn.active { background: var(--green-700); color: #fff; box-shadow: 0 8px 20px rgba(47, 102, 64, .18); }
+    .tab-btn small {
+      display: none;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--soft-card);
+      border: 1px solid rgba(119, 143, 111, .25);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      color: var(--green-950);
+      font-size: 1.18rem;
+      letter-spacing: -.02em;
+    }
+
+    .card-subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: .9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn, .file-label {
+      border: 0;
+      border-radius: 13px;
+      min-height: 42px;
+      padding: 10px 13px;
+      font-weight: 800;
+      font-size: .93rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover, .file-label:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(28, 65, 35, .12); }
+    .btn:active, .file-label:active { transform: translateY(0); box-shadow: none; }
+    .btn-primary { background: var(--green-700); color: #fff; }
+    .btn-secondary { background: #fff; color: var(--green-800); border: 1px solid var(--line); }
+    .btn-brown { background: var(--brown-600); color: #fff; }
+    .btn-danger { background: var(--red-050); color: var(--red-600); border: 1px solid #f0c1ba; }
+    .btn-ghost { background: transparent; color: var(--green-800); border: 1px solid var(--line); }
+    .btn-small { min-height: 36px; padding: 8px 10px; font-size: .84rem; border-radius: 11px; }
+    .hidden-input { display: none; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .kpi {
+      background: linear-gradient(180deg, #fff, var(--green-050));
+      border: 1px solid #dce6d7;
+      border-radius: 15px;
+      padding: 13px;
+      min-height: 84px;
+    }
+
+    .kpi span {
+      display: block;
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .kpi strong {
+      color: var(--green-950);
+      font-size: clamp(1.02rem, 2vw, 1.22rem);
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .talhao-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      scrollbar-width: thin;
+      margin-bottom: 12px;
+    }
+
+    .talhao-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--green-900);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .talhao-chip.active {
+      background: var(--green-700);
+      color: #fff;
+      border-color: var(--green-700);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    label {
+      color: var(--green-950);
+      font-weight: 800;
+      font-size: .84rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #ccd8c7;
+      border-radius: 13px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--text);
+      min-height: 44px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-600);
+      box-shadow: 0 0 0 4px rgba(67, 129, 87, .13);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .wide-2 { grid-column: span 2; }
+    .wide-4 { grid-column: span 4; }
+
+    .unit {
+      color: var(--muted);
+      font-size: .75rem;
+      line-height: 1.2;
+    }
+
+    .talhao-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .plant-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .plant-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 110px 1fr 1fr 1fr 150px auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .plant-name {
+      align-self: center;
+      font-weight: 900;
+      color: var(--brown-800);
+    }
+
+    .plant-result {
+      align-self: center;
+      background: var(--green-050);
+      border: 1px solid #dce7d9;
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--green-900);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .note {
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: .89rem;
+      line-height: 1.4;
+      margin-top: 12px;
+    }
+
+    .note.warn {
+      color: var(--yellow-700);
+      background: var(--yellow-100);
+      border: 1px solid #efd987;
+    }
+
+    .note.ok {
+      color: var(--green-800);
+      background: var(--green-100);
+      border: 1px solid #c8dcc7;
+    }
+
+
+
+    .mobile-summary-list {
+      display: none;
+    }
+
+    .mobile-summary-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .mobile-summary-card h3 {
+      margin: 0 0 8px;
+      color: var(--green-950);
+      font-size: .96rem;
+      letter-spacing: -.02em;
+    }
+
+    .mobile-summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mobile-summary-metric {
+      background: var(--green-050);
+      border: 1px solid #dce7d9;
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 0;
+    }
+
+    .mobile-summary-metric span {
+      display: block;
+      color: var(--muted);
+      font-size: .68rem;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .mobile-summary-metric strong {
+      display: block;
+      color: var(--green-950);
+      font-size: .9rem;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .summary-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 15px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #edf0e8;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--green-050);
+      color: var(--green-950);
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .formula-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.55;
+    }
+
+    .formula-card strong {
+      display: block;
+      color: var(--green-900);
+      margin-bottom: 5px;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .data-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .data-box h3 {
+      margin: 0 0 7px;
+      color: var(--green-950);
+      font-size: 1rem;
+    }
+
+    .data-box p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      font-size: .9rem;
+    }
+
+    .empty {
+      padding: 28px;
+      border: 2px dashed #cbd8c5;
+      border-radius: 18px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255,255,255,.66);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--green-950);
+      color: #fff;
+      padding: 12px 15px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 40;
+      max-width: calc(100% - 36px);
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 20px;
+      font-size: .86rem;
+      line-height: 1.55;
+    }
+
+    .developer {
+      color: var(--green-900);
+      font-weight: 900;
+    }
+
+    @media (max-width: 1020px) {
+      .topbar-content { grid-template-columns: 1fr; }
+      .save-status { justify-self: start; }
+      .kpi-grid, .results-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .wide-4 { grid-column: span 2; }
+      .plant-card { grid-template-columns: repeat(3, 1fr); }
+      .plant-name, .plant-result { grid-column: span 1; }
+      .data-grid, .formula-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .app {
+        width: min(100% - 12px, 1180px);
+        padding-top: 8px;
+        padding-bottom: 18px;
+      }
+
+      .topbar {
+        border-radius: 20px;
+        padding: 16px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .brand-mark {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+      }
+
+      .eyebrow {
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        font-size: .92rem;
+      }
+
+      .tabs-shell {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        top: auto;
+        margin: 0;
+        border-radius: 18px;
+        padding: 8px;
+        background: rgba(255,255,255,.96);
+        box-shadow: 0 10px 30px rgba(16, 39, 25, .16);
+      }
+
+      .tabs {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .tab-btn {
+        min-height: 52px;
+        padding: 8px 4px;
+        font-size: .74rem;
+        line-height: 1.1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .tab-btn small {
+        display: block;
+        font-size: .64rem;
+        font-weight: 700;
+        opacity: .92;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 16px;
+      }
+
+      .card-header {
+        flex-direction: column;
+      }
+
+      .card-title {
+        font-size: 1.06rem;
+      }
+
+
+      #tab-resumo .card {
+        padding: 12px;
+      }
+
+      #tab-resumo .card-header {
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      #tab-resumo .card-subtitle {
+        display: none;
+      }
+
+      #tab-resumo .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      #tab-resumo .actions .btn {
+        min-height: 38px;
+        padding: 8px 9px;
+        font-size: .84rem;
+      }
+
+      #tab-resumo .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      #tab-resumo .kpi {
+        min-height: 64px;
+        padding: 9px;
+        border-radius: 13px;
+      }
+
+      #tab-resumo .kpi span {
+        font-size: .66rem;
+        margin-bottom: 5px;
+        line-height: 1.15;
+      }
+
+      #tab-resumo .kpi strong {
+        font-size: .92rem;
+        line-height: 1.05;
+      }
+
+      #tab-resumo .note {
+        margin-top: 8px;
+        padding: 8px 9px;
+        font-size: .78rem;
+      }
+
+      #tab-resumo .summary-table-wrap {
+        display: none;
+      }
+
+      #tab-resumo .mobile-summary-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .actions .btn,
+      .actions .file-label {
+        flex: 1 1 100%;
+        width: 100%;
+      }
+
+      .kpi-grid,
+      .results-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wide-2, .wide-4 {
+        grid-column: span 1;
+      }
+
+      .plant-card {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .plant-name {
+        font-size: 1rem;
+      }
+
+      .plant-result {
+        justify-content: flex-start;
+        white-space: normal;
+      }
+
+      .talhao-strip {
+        padding-bottom: 4px;
+      }
+
+      table {
+        font-size: .88rem;
+        min-width: 720px;
+      }
+
+      .footer {
+        margin-top: 16px;
+        padding-bottom: 8px;
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .app { width: 100%; padding: 0; }
+      .splash-screen, .tabs-shell, .actions, .btn, .file-label, .hidden-input, .toast { display: none !important; }
+      .tab-panel { display: block !important; }
+      .topbar, .card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; }
+      .topbar { background: #fff; color: #111; }
+      .subtitle, .save-status { color: #333; }
+      input, select, textarea { border: 0; padding-left: 0; min-height: auto; }
+      .plant-card { break-inside: avoid; }
+      .kpi-grid, .results-grid { grid-template-columns: repeat(3, 1fr); }
+      @page { margin: 12mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="splash-screen" id="splashScreen" aria-hidden="true">
+    <div class="splash-card">
+      <img src="./icon-192.png" alt="CaféCalc" />
+      <h2>CaféCalc</h2>
+      <p>Calculando sua projeção de safra</p>
+      <div class="splash-loader"></div>
+    </div>
+  </div>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-content">
+        <div class="brand">
+          <img class="brand-mark" src="./icon-192.png" alt="Ícone do aplicativo CaféCalc" />
+          <div class="brand-copy">
+            <span class="eyebrow">Aplicativo de campo</span>
+            <h1>CaféCalc</h1>
+            <p class="subtitle">Projeção de safra de café por talhão, otimizada para uso no celular em pé, com cálculo rápido por plantas amostradas.</p>
+          </div>
+        </div>
+        <div class="save-status" id="saveStatus">Pronto para usar</div>
+      </div>
+    </header>
+
+    <nav class="tabs-shell" aria-label="Navegação do aplicativo">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="resumo">Resumo<small>visão geral</small></button>
+        <button class="tab-btn" data-tab="talhoes">Talhões<small>lançamentos</small></button>
+        <button class="tab-btn" data-tab="calculo">Cálculo<small>fórmulas</small></button>
+        <button class="tab-btn" data-tab="dados">Dados<small>backup</small></button>
+      </div>
+    </nav>
+
+    <section class="tab-panel active" id="tab-resumo"></section>
+    <section class="tab-panel" id="tab-talhoes"></section>
+    <section class="tab-panel" id="tab-calculo"></section>
+    <section class="tab-panel" id="tab-dados"></section>
+
+    <footer class="footer">
+      Aplicativo local em HTML para avaliação de campo.<br />
+      <span class="developer">Desenvolvido por Victor Cotrim Gomes de Brito</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'projecao_safra_cafe_v1';
+
+    const state = {
+      talhoes: []
+    };
+
+    let activeTab = 'resumo';
+    let activeTalhaoId = null;
+    let deferredInstallPrompt = null;
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    const saveStatus = $('#saveStatus');
+    const toast = $('#toast');
+    const tabResumo = $('#tab-resumo');
+    const tabTalhoes = $('#tab-talhoes');
+    const tabCalculo = $('#tab-calculo');
+    const tabDados = $('#tab-dados');
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    }
+
+    function newPlant() {
+      return {
+        id: uid('planta'),
+        graosRoseta: '',
+        rosetasVareta: '',
+        varetasPlanta: ''
+      };
+    }
+
+    function newTalhao(index = state.talhoes.length + 1) {
+      return {
+        id: uid('talhao'),
+        nome: `Talhão ${index}`,
+        area: '',
+        tipoCafe: 'conilon',
+        plantasHa: '',
+        rendimentoSecador: '',
+        observacoes: '',
+        plantas: [newPlant(), newPlant(), newPlant()]
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function toNumber(value) {
+      if (value === null || value === undefined || String(value).trim() === '') return 0;
+      const normalized = String(value).replace(',', '.');
+      const n = Number(normalized);
+      return Number.isFinite(n) ? Math.max(0, n) : 0;
+    }
+
+    function hasValue(value) {
+      return value !== null && value !== undefined && String(value).trim() !== '';
+    }
+
+    function formatNumber(value, decimals = 2) {
+      if (value === null || value === undefined || Number.isNaN(value) || !Number.isFinite(value)) return '—';
+      return Number(value).toLocaleString('pt-BR', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatCsvNumber(value, decimals = 4) {
+      if (value === null || value === undefined || Number.isNaN(value) || !Number.isFinite(value)) return '';
+      return Number(value).toLocaleString('pt-BR', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function grainsPerLiter(tipoCafe) {
+      return tipoCafe === 'arabica' ? 600 : 800;
+    }
+
+    function calcPlant(plant) {
+      const complete = hasValue(plant.graosRoseta) && hasValue(plant.rosetasVareta) && hasValue(plant.varetasPlanta);
+      const graosRoseta = toNumber(plant.graosRoseta);
+      const rosetasVareta = toNumber(plant.rosetasVareta);
+      const varetasPlanta = toNumber(plant.varetasPlanta);
+      const graosPlanta = graosRoseta * rosetasVareta * varetasPlanta;
+      return { complete, graosRoseta, rosetasVareta, varetasPlanta, graosPlanta };
+    }
+
+    function calcTalhao(talhao) {
+      const area = toNumber(talhao.area);
+      const plantasHa = toNumber(talhao.plantasHa);
+      const rendimento = toNumber(talhao.rendimentoSecador);
+      const conversao = grainsPerLiter(talhao.tipoCafe);
+
+      const plantCalcs = talhao.plantas.map(calcPlant);
+      const completePlants = plantCalcs.filter(p => p.complete);
+      const incompleteFilledPlants = plantCalcs.filter((p, index) => {
+        const plant = talhao.plantas[index];
+        const any = hasValue(plant.graosRoseta) || hasValue(plant.rosetasVareta) || hasValue(plant.varetasPlanta);
+        return any && !p.complete;
+      });
+
+      const somaGraosPlantas = completePlants.reduce((sum, p) => sum + p.graosPlanta, 0);
+      const mediaGraosPlanta = completePlants.length ? somaGraosPlantas / completePlants.length : 0;
+      const graosHa = mediaGraosPlanta * plantasHa;
+      const litrosHa = conversao ? graosHa / conversao : 0;
+      const sacasMadurasHa = litrosHa / 80;
+      const sacasSecasHa = rendimento > 0 ? sacasMadurasHa / rendimento : null;
+      const totalMaduras = sacasMadurasHa * area;
+      const totalSecas = sacasSecasHa !== null ? sacasSecasHa * area : null;
+
+      const warnings = [];
+      if (!completePlants.length) warnings.push('Adicione pelo menos uma planta completamente preenchida para calcular a média.');
+      if (incompleteFilledPlants.length) warnings.push(`${incompleteFilledPlants.length} planta(s) com preenchimento incompleto foram ignoradas na média.`);
+      if (!plantasHa) warnings.push('Informe a quantidade de plantas por hectare.');
+      if (!area) warnings.push('Informe a área do talhão para calcular a produção total.');
+      if (!rendimento) warnings.push('Informe o rendimento do secador para calcular sacas secas.');
+
+      return {
+        area,
+        plantasHa,
+        rendimento,
+        conversao,
+        plantCalcs,
+        completePlantsCount: completePlants.length,
+        incompleteFilledPlantsCount: incompleteFilledPlants.length,
+        mediaGraosPlanta,
+        graosHa,
+        litrosHa,
+        sacasMadurasHa,
+        sacasSecasHa,
+        totalMaduras,
+        totalSecas,
+        warnings
+      };
+    }
+
+    function calcGlobal() {
+      return state.talhoes.reduce((acc, talhao) => {
+        const c = calcTalhao(talhao);
+        acc.areaTotal += c.area;
+        acc.totalMaduras += c.totalMaduras;
+        if (c.totalSecas !== null) {
+          acc.totalSecas += c.totalSecas;
+          acc.areaComSecas += c.area;
+        } else {
+          acc.talhoesSemSecador += 1;
+        }
+        acc.plantasCadastradas += talhao.plantas.length;
+        acc.plantasValidas += c.completePlantsCount;
+        return acc;
+      }, {
+        areaTotal: 0,
+        areaComSecas: 0,
+        totalMaduras: 0,
+        totalSecas: 0,
+        talhoesSemSecador: 0,
+        plantasCadastradas: 0,
+        plantasValidas: 0
+      });
+    }
+
+    function resultCard(label, value, unit = '', decimals = 2) {
+      const number = formatNumber(value, decimals);
+      return `<div class="kpi"><span>${escapeHtml(label)}</span><strong>${number}${unit ? ` ${escapeHtml(unit)}` : ''}</strong></div>`;
+    }
+
+    function saveData(showToast = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ talhoes: state.talhoes }));
+      saveStatus.textContent = 'Salvo neste navegador';
+      if (showToast) showMessage('Dados salvos.');
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.talhoes = [newTalhao(1)];
+          activeTalhaoId = state.talhoes[0].id;
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        state.talhoes = Array.isArray(parsed.talhoes) && parsed.talhoes.length ? parsed.talhoes : [newTalhao(1)];
+        state.talhoes.forEach((t, idx) => {
+          t.id = t.id || uid('talhao');
+          t.nome = t.nome || `Talhão ${idx + 1}`;
+          t.area = t.area ?? '';
+          t.tipoCafe = t.tipoCafe === 'arabica' ? 'arabica' : 'conilon';
+          t.plantasHa = t.plantasHa ?? '';
+          t.rendimentoSecador = t.rendimentoSecador ?? '';
+          t.observacoes = t.observacoes ?? '';
+          t.plantas = Array.isArray(t.plantas) && t.plantas.length ? t.plantas : [newPlant(), newPlant(), newPlant()];
+          t.plantas.forEach(p => {
+            p.id = p.id || uid('planta');
+            p.graosRoseta = p.graosRoseta ?? '';
+            p.rosetasVareta = p.rosetasVareta ?? '';
+            p.varetasPlanta = p.varetasPlanta ?? '';
+          });
+        });
+        activeTalhaoId = state.talhoes[0].id;
+      } catch (error) {
+        console.error(error);
+        state.talhoes = [newTalhao(1)];
+        activeTalhaoId = state.talhoes[0].id;
+        showMessage('Não foi possível carregar os dados salvos. Iniciei um arquivo novo.');
+      }
+    }
+
+    function showMessage(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showMessage.timer);
+      showMessage.timer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function sanitizeNumberInput(event) {
+      const input = event.target;
+      const raw = String(input.value ?? '');
+      let cleaned = raw.replace(/[^0-9,.]/g, '');
+      const firstSeparator = cleaned.search(/[,.]/);
+      if (firstSeparator >= 0) {
+        const separator = cleaned[firstSeparator];
+        const before = cleaned.slice(0, firstSeparator).replace(/[^0-9]/g, '');
+        const after = cleaned.slice(firstSeparator + 1).replace(/[^0-9]/g, '');
+        cleaned = before + separator + after;
+      }
+      if (input.value !== cleaned) input.value = cleaned;
+    }
+
+    function renderAll() {
+      ensureActiveTalhao();
+      renderTabs();
+      renderResumo();
+      renderTalhoes();
+      renderCalculo();
+      renderDados();
+    }
+
+    function renderPreserveFocus() {
+      const active = document.activeElement;
+      let selector = '';
+      let cursorStart = null;
+      let cursorEnd = null;
+
+      if (active && active.dataset && active.dataset.action) {
+        const parts = [`[data-action="${active.dataset.action}"]`];
+        if (active.dataset.talhao) parts.push(`[data-talhao="${active.dataset.talhao}"]`);
+        if (active.dataset.plant) parts.push(`[data-plant="${active.dataset.plant}"]`);
+        if (active.dataset.field) parts.push(`[data-field="${active.dataset.field}"]`);
+        selector = parts.join('');
+        try {
+          cursorStart = active.selectionStart;
+          cursorEnd = active.selectionEnd;
+        } catch (error) {
+          cursorStart = null;
+          cursorEnd = null;
+        }
+      }
+
+      renderAll();
+
+      if (selector) {
+        const next = document.querySelector(selector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          if (cursorStart !== null && cursorEnd !== null && typeof next.setSelectionRange === 'function') {
+            try { next.setSelectionRange(cursorStart, cursorEnd); } catch (error) {}
+          }
+        }
+      }
+    }
+
+    function renderTabs() {
+      $$('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === activeTab));
+      $$('.tab-panel').forEach(panel => panel.classList.remove('active'));
+      $(`#tab-${activeTab}`).classList.add('active');
+    }
+
+    function ensureActiveTalhao() {
+      if (!state.talhoes.length) state.talhoes.push(newTalhao(1));
+      if (!activeTalhaoId || !state.talhoes.some(t => t.id === activeTalhaoId)) {
+        activeTalhaoId = state.talhoes[0].id;
+      }
+    }
+
+    function renderResumo() {
+      const totals = calcGlobal();
+      const mediaPonderadaSecasHa = totals.areaComSecas > 0 ? totals.totalSecas / totals.areaComSecas : null;
+      const rows = state.talhoes.map((talhao, index) => {
+        const c = calcTalhao(talhao);
+        return `
+          <tr>
+            <td><strong>${index + 1}. ${escapeHtml(talhao.nome)}</strong></td>
+            <td>${talhao.tipoCafe === 'arabica' ? 'Arábica' : 'Conilon'}</td>
+            <td>${formatNumber(c.area)} ha</td>
+            <td>${c.completePlantsCount}/${talhao.plantas.length}</td>
+            <td>${formatNumber(c.sacasMadurasHa)} sc/ha</td>
+            <td>${formatNumber(c.sacasSecasHa)} sc/ha</td>
+            <td>${formatNumber(c.totalSecas)} sc</td>
+          </tr>
+        `;
+      }).join('');
+
+      const mobileRows = state.talhoes.map((talhao, index) => {
+        const c = calcTalhao(talhao);
+        return `
+          <article class="mobile-summary-card">
+            <h3>${index + 1}. ${escapeHtml(talhao.nome || `Talhão ${index + 1}`)}</h3>
+            <div class="mobile-summary-metrics">
+              <div class="mobile-summary-metric"><span>Café</span><strong>${talhao.tipoCafe === 'arabica' ? 'Arábica' : 'Conilon'}</strong></div>
+              <div class="mobile-summary-metric"><span>Área</span><strong>${formatNumber(c.area)} ha</strong></div>
+              <div class="mobile-summary-metric"><span>Seco/ha</span><strong>${formatNumber(c.sacasSecasHa)} sc</strong></div>
+              <div class="mobile-summary-metric"><span>Total seco</span><strong>${formatNumber(c.totalSecas)} sc</strong></div>
+              <div class="mobile-summary-metric"><span>Maduro/ha</span><strong>${formatNumber(c.sacasMadurasHa)} sc</strong></div>
+              <div class="mobile-summary-metric"><span>Plantas</span><strong>${c.completePlantsCount}/${talhao.plantas.length}</strong></div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      tabResumo.innerHTML = `
+        <div class="panel-grid">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Resumo geral</h2>
+                <p class="card-subtitle">Visão consolidada de todos os talhões cadastrados.</p>
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary" data-action="go-tab" data-tab-target="talhoes">+ Lançar talhão</button>
+                <button class="btn btn-secondary" data-action="print">Imprimir</button>
+              </div>
+            </div>
+            <div class="kpi-grid">
+              ${resultCard('Área total avaliada', totals.areaTotal, 'ha')}
+              ${resultCard('Produção total madura', totals.totalMaduras, 'sc')}
+              ${resultCard('Produção total seca', totals.areaComSecas ? totals.totalSecas : null, 'sc')}
+              ${resultCard('Média ponderada seca', mediaPonderadaSecasHa, 'sc/ha')}
+              ${resultCard('Talhões', state.talhoes.length, '')}
+              ${resultCard('Plantas preenchidas', totals.plantasValidas, '')}
+              ${resultCard('Plantas cadastradas', totals.plantasCadastradas, '')}
+              ${resultCard('Talhões sem secador', totals.talhoesSemSecador, '')}
+            </div>
+            ${totals.talhoesSemSecador ? `<div class="note warn">${totals.talhoesSemSecador} talhão(ões) ainda não têm rendimento do secador informado, então não entram corretamente no café seco.</div>` : `<div class="note ok">Resumo atualizado automaticamente.</div>`}
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Resumo por talhão</h2>
+                <p class="card-subtitle">Use esta tabela para comparar rapidamente os talhões.</p>
+              </div>
+            </div>
+            <div class="summary-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Talhão</th>
+                    <th>Café</th>
+                    <th>Área</th>
+                    <th>Plantas válidas</th>
+                    <th>Maduro/ha</th>
+                    <th>Seco/ha</th>
+                    <th>Total seco</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+            <div class="mobile-summary-list">${mobileRows}</div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderTalhoes() {
+      ensureActiveTalhao();
+      const activeTalhao = state.talhoes.find(t => t.id === activeTalhaoId);
+      const chips = state.talhoes.map((talhao, index) => `
+        <button class="talhao-chip ${talhao.id === activeTalhaoId ? 'active' : ''}" data-action="select-talhao" data-talhao="${talhao.id}">
+          ${index + 1}. ${escapeHtml(talhao.nome || `Talhão ${index + 1}`)}
+        </button>
+      `).join('');
+
+      tabTalhoes.innerHTML = `
+        <div class="panel-grid">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Talhões</h2>
+                <p class="card-subtitle">Cadastre os dados do talhão e as plantas avaliadas. As três plantas iniciais ficam vazias até serem preenchidas.</p>
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary" data-action="add-talhao">+ Novo talhão</button>
+                <button class="btn btn-secondary" data-action="save">Salvar</button>
+              </div>
+            </div>
+            <div class="talhao-strip">${chips}</div>
+            ${activeTalhao ? renderTalhaoEditor(activeTalhao) : '<div class="empty">Nenhum talhão cadastrado.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderTalhaoEditor(talhao) {
+      const c = calcTalhao(talhao);
+      const tipoLabel = talhao.tipoCafe === 'arabica' ? 'Arábica' : 'Conilon';
+      const plantCards = talhao.plantas.map((plant, index) => renderPlantCard(talhao, plant, index)).join('');
+      const warningsHtml = c.warnings.length
+        ? `<div class="note warn">${c.warnings.map(escapeHtml).join('<br>')}</div>`
+        : `<div class="note ok">Cálculo atualizado com ${c.completePlantsCount} planta(s) preenchida(s).</div>`;
+
+      return `
+        <div class="talhao-detail-grid">
+          <section class="card" style="box-shadow:none; background:#fff;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">${escapeHtml(talhao.nome || 'Talhão')}</h2>
+                <p class="card-subtitle">${tipoLabel} • ${c.conversao} grãos/L • ${c.completePlantsCount} planta(s) preenchida(s)</p>
+              </div>
+              <div class="actions">
+                <button class="btn btn-secondary btn-small" data-action="duplicate-talhao" data-talhao="${talhao.id}">Duplicar</button>
+                <button class="btn btn-danger btn-small" data-action="remove-talhao" data-talhao="${talhao.id}">Remover</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field wide-2">
+                <label>Nome do talhão</label>
+                <input type="text" value="${escapeHtml(talhao.nome)}" data-action="talhao" data-talhao="${talhao.id}" data-field="nome" placeholder="Ex.: Talhão 01" />
+              </div>
+              <div class="field">
+                <label>Área</label>
+                <input type="text" inputmode="decimal" data-number="true" value="${escapeHtml(talhao.area)}" data-action="talhao" data-talhao="${talhao.id}" data-field="area" placeholder="Ex.: 5" />
+                <span class="unit">hectares</span>
+              </div>
+              <div class="field">
+                <label>Tipo de café</label>
+                <select data-action="talhao" data-talhao="${talhao.id}" data-field="tipoCafe">
+                  <option value="conilon" ${talhao.tipoCafe === 'conilon' ? 'selected' : ''}>Conilon — 800 grãos/L</option>
+                  <option value="arabica" ${talhao.tipoCafe === 'arabica' ? 'selected' : ''}>Arábica — 600 grãos/L</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Plantas por hectare</label>
+                <input type="text" inputmode="numeric" data-number="true" value="${escapeHtml(talhao.plantasHa)}" data-action="talhao" data-talhao="${talhao.id}" data-field="plantasHa" placeholder="Ex.: 3333" />
+                <span class="unit">plantas/ha</span>
+              </div>
+              <div class="field">
+                <label>Rendimento do secador</label>
+                <input type="text" inputmode="decimal" data-number="true" value="${escapeHtml(talhao.rendimentoSecador)}" data-action="talhao" data-talhao="${talhao.id}" data-field="rendimentoSecador" placeholder="Ex.: 2,5" />
+                <span class="unit">sc maduras ÷ rendimento = sc secas</span>
+              </div>
+              <div class="field wide-2">
+                <label>Observações</label>
+                <textarea data-action="talhao" data-talhao="${talhao.id}" data-field="observacoes" placeholder="Ex.: carga irregular, área irrigada, colheita parcial...">${escapeHtml(talhao.observacoes)}</textarea>
+              </div>
+            </div>
+
+            <div class="results-grid">
+              ${resultCard('Média de grãos por planta', c.mediaGraosPlanta, 'grãos')}
+              ${resultCard('Grãos por hectare', c.graosHa, 'grãos')}
+              ${resultCard('Litros por hectare', c.litrosHa, 'L')}
+              ${resultCard('Sacas maduras por hectare', c.sacasMadurasHa, 'sc/ha')}
+              ${resultCard('Sacas secas por hectare', c.sacasSecasHa, 'sc/ha')}
+              ${resultCard('Total maduro do talhão', c.totalMaduras, 'sc')}
+              ${resultCard('Total seco do talhão', c.totalSecas, 'sc')}
+              ${resultCard('Plantas válidas', c.completePlantsCount, '')}
+            </div>
+            ${warningsHtml}
+          </section>
+
+          <section class="card" style="box-shadow:none; background:#fff;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Plantas avaliadas</h2>
+                <p class="card-subtitle">Preencha grãos por roseta, rosetas por vareta e varetas produtivas da planta.</p>
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary btn-small" data-action="add-plant" data-talhao="${talhao.id}">+ Adicionar planta</button>
+              </div>
+            </div>
+            <div class="plant-list">${plantCards}</div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPlantCard(talhao, plant, index) {
+      const pc = calcPlant(plant);
+      const any = hasValue(plant.graosRoseta) || hasValue(plant.rosetasVareta) || hasValue(plant.varetasPlanta);
+      const status = pc.complete ? `${formatNumber(pc.graosPlanta)} grãos` : (any ? 'Incompleta' : 'Aguardando');
+      return `
+        <div class="plant-card">
+          <div class="plant-name">Planta ${index + 1}</div>
+          <div class="field">
+            <label>Grãos/roseta</label>
+            <input type="text" inputmode="decimal" data-number="true" value="${escapeHtml(plant.graosRoseta)}" data-action="plant" data-talhao="${talhao.id}" data-plant="${plant.id}" data-field="graosRoseta" placeholder="Ex.: 12" />
+          </div>
+          <div class="field">
+            <label>Rosetas/vareta</label>
+            <input type="text" inputmode="decimal" data-number="true" value="${escapeHtml(plant.rosetasVareta)}" data-action="plant" data-talhao="${talhao.id}" data-plant="${plant.id}" data-field="rosetasVareta" placeholder="Ex.: 35" />
+          </div>
+          <div class="field">
+            <label>Varetas/planta</label>
+            <input type="text" inputmode="decimal" data-number="true" value="${escapeHtml(plant.varetasPlanta)}" data-action="plant" data-talhao="${talhao.id}" data-plant="${plant.id}" data-field="varetasPlanta" placeholder="Ex.: 80" />
+          </div>
+          <div class="plant-result">${escapeHtml(status)}</div>
+          <button class="btn btn-danger btn-small" data-action="remove-plant" data-talhao="${talhao.id}" data-plant="${plant.id}">Remover</button>
+        </div>
+      `;
+    }
+
+    function renderCalculo() {
+      tabCalculo.innerHTML = `
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Como o cálculo é feito</h2>
+              <p class="card-subtitle">A lógica abaixo é a mesma usada em todos os talhões.</p>
+            </div>
+          </div>
+          <div class="formula-grid">
+            <div class="formula-card"><strong>1. Grãos por planta</strong>Grãos por roseta × rosetas por vareta × varetas produtivas por planta.</div>
+            <div class="formula-card"><strong>2. Média por talhão</strong>Média dos grãos por planta considerando somente as plantas completamente preenchidas.</div>
+            <div class="formula-card"><strong>3. Grãos por hectare</strong>Média de grãos por planta × quantidade de plantas por hectare.</div>
+            <div class="formula-card"><strong>4. Conversão para litros</strong>Grãos por hectare ÷ grãos por litro. Conilon usa 800 grãos/L. Arábica usa 600 grãos/L.</div>
+            <div class="formula-card"><strong>5. Sacas maduras</strong>Litros por hectare ÷ 80. Cada saca madura foi considerada como 80 litros.</div>
+            <div class="formula-card"><strong>6. Sacas secas</strong>Sacas maduras por hectare ÷ rendimento do secador informado no talhão.</div>
+            <div class="formula-card"><strong>7. Total do talhão</strong>Resultado por hectare × área do talhão em hectares.</div>
+            <div class="formula-card"><strong>Observação de campo</strong>Quanto mais plantas aleatórias forem avaliadas, melhor tende a ser a estimativa do talhão.</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDados() {
+      tabDados.innerHTML = `
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dados e exportação</h2>
+              <p class="card-subtitle">Os dados ficam salvos apenas neste navegador. Use backup JSON para levar os lançamentos para outro aparelho.</p>
+            </div>
+          </div>
+          <div class="data-grid">
+            <div class="data-box">
+              <h3>Instalar app</h3>
+              <p>Instale o CaféCalc no celular para abrir como aplicativo e usar offline.</p>
+              <button class="btn btn-primary" data-action="install-pwa">Instalar CaféCalc</button>
+            </div>
+            <div class="data-box">
+              <h3>Salvar</h3>
+              <p>O salvamento é automático, mas você também pode salvar manualmente.</p>
+              <button class="btn btn-primary" data-action="save">Salvar agora</button>
+            </div>
+            <div class="data-box">
+              <h3>Exportar relatório</h3>
+              <p>Gere uma planilha CSV com os resultados de cada talhão.</p>
+              <button class="btn btn-brown" data-action="export-csv">Exportar CSV</button>
+            </div>
+            <div class="data-box">
+              <h3>Backup</h3>
+              <p>Baixe um arquivo JSON com todos os talhões e plantas preenchidas.</p>
+              <button class="btn btn-secondary" data-action="export-json">Backup JSON</button>
+            </div>
+            <div class="data-box">
+              <h3>Importar backup</h3>
+              <p>Importe um JSON salvo anteriormente para restaurar os dados.</p>
+              <label class="file-label btn-secondary" for="importJsonInput">Importar JSON</label>
+              <input class="hidden-input" type="file" id="importJsonInput" accept="application/json,.json" />
+            </div>
+            <div class="data-box">
+              <h3>Impressão</h3>
+              <p>Imprima ou salve em PDF o relatório completo do aplicativo.</p>
+              <button class="btn btn-secondary" data-action="print">Imprimir relatório</button>
+            </div>
+            <div class="data-box">
+              <h3>Limpar</h3>
+              <p>Apaga os talhões salvos neste navegador e reinicia o aplicativo.</p>
+              <button class="btn btn-danger" data-action="clear">Limpar tudo</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const input = $('#importJsonInput');
+      if (input) input.addEventListener('change', (event) => importJson(event.target.files[0]));
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function addTalhao() {
+      const talhao = newTalhao(state.talhoes.length + 1);
+      state.talhoes.push(talhao);
+      activeTalhaoId = talhao.id;
+      activeTab = 'talhoes';
+      renderAll();
+      saveData(true);
+    }
+
+    function duplicateTalhao(id) {
+      const talhao = state.talhoes.find(t => t.id === id);
+      if (!talhao) return;
+      const copy = JSON.parse(JSON.stringify(talhao));
+      copy.id = uid('talhao');
+      copy.nome = `${talhao.nome || 'Talhão'} - cópia`;
+      copy.plantas = copy.plantas.map(p => ({ ...p, id: uid('planta') }));
+      state.talhoes.push(copy);
+      activeTalhaoId = copy.id;
+      renderAll();
+      saveData(true);
+    }
+
+    function removeTalhao(id) {
+      if (!confirm('Deseja remover este talhão?')) return;
+      state.talhoes = state.talhoes.filter(t => t.id !== id);
+      if (!state.talhoes.length) state.talhoes.push(newTalhao(1));
+      activeTalhaoId = state.talhoes[0].id;
+      renderAll();
+      saveData(true);
+    }
+
+    function addPlant(talhaoId) {
+      const talhao = state.talhoes.find(t => t.id === talhaoId);
+      if (!talhao) return;
+      talhao.plantas.push(newPlant());
+      renderAll();
+      saveData(true);
+    }
+
+    function removePlant(talhaoId, plantId) {
+      const talhao = state.talhoes.find(t => t.id === talhaoId);
+      if (!talhao) return;
+      if (talhao.plantas.length <= 1) {
+        showMessage('Mantenha pelo menos uma planta no talhão.');
+        return;
+      }
+      talhao.plantas = talhao.plantas.filter(p => p.id !== plantId);
+      renderAll();
+      saveData(true);
+    }
+
+    function updateTalhao(id, field, value) {
+      const talhao = state.talhoes.find(t => t.id === id);
+      if (!talhao) return;
+      talhao[field] = value;
+      renderPreserveFocus();
+      saveData();
+    }
+
+    function updatePlant(talhaoId, plantId, field, value) {
+      const talhao = state.talhoes.find(t => t.id === talhaoId);
+      if (!talhao) return;
+      const plant = talhao.plantas.find(p => p.id === plantId);
+      if (!plant) return;
+      plant[field] = value;
+      renderPreserveFocus();
+      saveData();
+    }
+
+
+    async function installPwa() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        showMessage(choice.outcome === 'accepted' ? 'CaféCalc instalado.' : 'Instalação cancelada.');
+        return;
+      }
+      showMessage('No Chrome do celular: menu ⋮ > Adicionar à tela inicial.');
+    }
+
+    function exportCsv() {
+      const headers = [
+        'Nome do talhao',
+        'Area ha',
+        'Tipo de cafe',
+        'Graos por litro',
+        'Plantas por hectare',
+        'Rendimento do secador',
+        'Plantas cadastradas',
+        'Plantas preenchidas',
+        'Media graos por planta',
+        'Graos por hectare',
+        'Litros por hectare',
+        'Sacas maduras por hectare',
+        'Sacas secas por hectare',
+        'Total sacas maduras',
+        'Total sacas secas',
+        'Observacoes'
+      ];
+
+      const lines = [headers.join(';')];
+      state.talhoes.forEach(talhao => {
+        const c = calcTalhao(talhao);
+        const row = [
+          csvCell(talhao.nome),
+          formatCsvNumber(c.area),
+          talhao.tipoCafe === 'arabica' ? 'Arabica' : 'Conilon',
+          c.conversao,
+          formatCsvNumber(c.plantasHa),
+          formatCsvNumber(c.rendimento),
+          talhao.plantas.length,
+          c.completePlantsCount,
+          formatCsvNumber(c.mediaGraosPlanta),
+          formatCsvNumber(c.graosHa),
+          formatCsvNumber(c.litrosHa),
+          formatCsvNumber(c.sacasMadurasHa),
+          formatCsvNumber(c.sacasSecasHa),
+          formatCsvNumber(c.totalMaduras),
+          formatCsvNumber(c.totalSecas),
+          csvCell(talhao.observacoes)
+        ];
+        lines.push(row.join(';'));
+      });
+
+      downloadTextFile('\ufeff' + lines.join('\n'), `projecao_safra_cafe_${dateStamp()}.csv`, 'text/csv;charset=utf-8;');
+      showMessage('CSV exportado.');
+    }
+
+    function csvCell(value) {
+      const text = String(value ?? '').replaceAll('"', '""');
+      return `"${text}"`;
+    }
+
+    function exportJson() {
+      downloadTextFile(JSON.stringify({ talhoes: state.talhoes }, null, 2), `backup_projecao_safra_cafe_${dateStamp()}.json`, 'application/json');
+      showMessage('Backup JSON exportado.');
+    }
+
+    function importJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported || !Array.isArray(imported.talhoes)) throw new Error('Formato inválido');
+          state.talhoes = imported.talhoes;
+          saveData();
+          loadData();
+          activeTab = 'resumo';
+          renderAll();
+          showMessage('Backup importado.');
+        } catch (error) {
+          console.error(error);
+          showMessage('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadTextFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function dateStamp() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    function clearAll() {
+      if (!confirm('Isso vai apagar todos os talhões salvos neste navegador. Deseja continuar?')) return;
+      state.talhoes = [newTalhao(1)];
+      activeTalhaoId = state.talhoes[0].id;
+      activeTab = 'resumo';
+      saveData();
+      renderAll();
+      showMessage('Dados limpos.');
+    }
+
+    document.addEventListener('click', (event) => {
+      const tabButton = event.target.closest('.tab-btn');
+      if (tabButton) {
+        setActiveTab(tabButton.dataset.tab);
+        return;
+      }
+
+      const button = event.target.closest('button, .file-label');
+      if (!button) return;
+      const action = button.dataset.action;
+
+      if (action === 'go-tab') setActiveTab(button.dataset.tabTarget);
+      if (action === 'add-talhao') addTalhao();
+      if (action === 'select-talhao') { activeTalhaoId = button.dataset.talhao; renderAll(); }
+      if (action === 'duplicate-talhao') duplicateTalhao(button.dataset.talhao);
+      if (action === 'remove-talhao') removeTalhao(button.dataset.talhao);
+      if (action === 'add-plant') addPlant(button.dataset.talhao);
+      if (action === 'remove-plant') removePlant(button.dataset.talhao, button.dataset.plant);
+      if (action === 'save') saveData(true);
+      if (action === 'install-pwa') installPwa();
+      if (action === 'export-csv') exportCsv();
+      if (action === 'export-json') exportJson();
+      if (action === 'print') window.print();
+      if (action === 'clear') clearAll();
+    });
+
+    document.addEventListener('input', (event) => {
+      const target = event.target;
+      if (!target.dataset) return;
+      if (target.dataset.number === 'true') sanitizeNumberInput(event);
+
+      const action = target.dataset.action;
+      if (action === 'talhao') updateTalhao(target.dataset.talhao, target.dataset.field, target.value);
+      if (action === 'plant') updatePlant(target.dataset.talhao, target.dataset.plant, target.dataset.field, target.value);
+    });
+
+    document.addEventListener('change', (event) => {
+      const target = event.target;
+      if (!target.dataset) return;
+      if (target.dataset.action === 'talhao') updateTalhao(target.dataset.talhao, target.dataset.field, target.value);
+    });
+
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showMessage('CaféCalc instalado.');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch((error) => {
+          console.warn('Service worker não registrado:', error);
+        });
+      });
+    }
+
+    window.addEventListener('load', () => {
+      const splash = document.getElementById('splashScreen');
+      if (splash) {
+        setTimeout(() => splash.classList.add('hide'), 450);
+      }
+    });
+
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
